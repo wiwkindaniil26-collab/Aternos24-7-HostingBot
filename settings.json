@@ -1,7 +1,7 @@
 {
   "name": "AFK Bot",
   "bot-account": {
-    "username": "SEVENCRAFT_BOT",
+    "username": "SEVENCRAFT_AD",
     "password": "",
     "type": "offline"
   },
@@ -29,10 +29,13 @@
     "chat-messages": {
       "enabled": true,
       "repeat": true,
-      "repeat-delay": 120,
+      "repeat-delay": 70,
       "messages": [
-        "СЕРВЕР РАБОТАЕТ 24/7",
+        "СЕРВЕР РАБОТАЕТ 24/7 ИЗ ЗА МЕНЯ!",
         "SeVeNLikee - СОЗДАТЕЛЬ СЕРВЕРА",
+        "КАНАЛ АВТОРА: *~_SeVeN_~*! (ЮТУБ, ТТ, ЛАЙК)",
+        "ЕСЛИ ПРОЧИТАЛ - ТЫ КРУТОЙ!",
+        "Я НЕ ЗНАЮ ЧТО ТУТ НАПИСАТЬ)))",
         "Я ЛЮБЛЮ SEVENCRAFT"
       ]
     },
