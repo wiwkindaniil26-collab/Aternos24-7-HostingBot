@@ -6,7 +6,7 @@
     "type": "offline"
   },
   "server": {
-    "ip": "SeVeNCraft.aternos.me",
+    "ip": "sevencraft.aternos.me",
     "port": 19363,
     "version": "",
     "try-creative": false
