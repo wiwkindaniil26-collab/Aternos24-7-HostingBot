@@ -6,8 +6,8 @@
     "type": "offline"
   },
   "server": {
-    "ip": "survivalworld-dRNF.aternos.me",
-    "port": 44019,
+    "ip": "SeVeNCraft.aternos.me",
+    "port": 19363,
     "version": "",
     "try-creative": false
   },
