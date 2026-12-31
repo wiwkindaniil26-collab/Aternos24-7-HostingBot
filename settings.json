@@ -1,7 +1,7 @@
 {
   "name": "AFK Bot",
   "bot-account": {
-    "username": "SEVEENCRAFT_24_7",
+    "username": "SEVENCRAFT",
     "password": "",
     "type": "offline"
   },
@@ -31,9 +31,9 @@
       "repeat": true,
       "repeat-delay": 120,
       "messages": [
-        "I'm a regular player",
-        "Subscribe to Slobos!",
-        "I like to play Minecraft!"
+        "СЕРВЕР РАБОТАЕТ 24/7",
+        "SeVeNLikee - СОЗДАТЕЛЬ СЕРВЕРА",
+        "Я ЛЮБЛЮ SEVENCRAFT"
       ]
     },
     "chat-log": true,
