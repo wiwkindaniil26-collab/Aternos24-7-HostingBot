@@ -9,6 +9,133 @@ const http = require('http');
 const https = require('https');
 
 // ============================================================
+// НАСТРОЙКА СПИСКА НИКОВ (100 НИКОВ SEVENCRAFT_AD***)
+// ============================================================
+const BOT_NICKNAMES = [
+  "SEVENCRAFT_AD754",
+  "SEVENCRAFT_AD214",
+  "SEVENCRAFT_AD125",
+  "SEVENCRAFT_AD859",
+  "SEVENCRAFT_AD381",
+  "SEVENCRAFT_AD350",
+  "SEVENCRAFT_AD328",
+  "SEVENCRAFT_AD242",
+  "SEVENCRAFT_AD854",
+  "SEVENCRAFT_AD204",
+  "SEVENCRAFT_AD792",
+  "SEVENCRAFT_AD858",
+  "SEVENCRAFT_AD658",
+  "SEVENCRAFT_AD189",
+  "SEVENCRAFT_AD704",
+  "SEVENCRAFT_AD532",
+  "SEVENCRAFT_AD132",
+  "SEVENCRAFT_AD130",
+  "SEVENCRAFT_AD195",
+  "SEVENCRAFT_AD323",
+  "SEVENCRAFT_AD338",
+  "SEVENCRAFT_AD617",
+  "SEVENCRAFT_AD716",
+  "SEVENCRAFT_AD127",
+  "SEVENCRAFT_AD674",
+  "SEVENCRAFT_AD303",
+  "SEVENCRAFT_AD833",
+  "SEVENCRAFT_AD765",
+  "SEVENCRAFT_AD818",
+  "SEVENCRAFT_AD987",
+  "SEVENCRAFT_AD529",
+  "SEVENCRAFT_AD325",
+  "SEVENCRAFT_AD559",
+  "SEVENCRAFT_AD703",
+  "SEVENCRAFT_AD384",
+  "SEVENCRAFT_AD928",
+  "SEVENCRAFT_AD106",
+  "SEVENCRAFT_AD877",
+  "SEVENCRAFT_AD925",
+  "SEVENCRAFT_AD263",
+  "SEVENCRAFT_AD814",
+  "SEVENCRAFT_AD984",
+  "SEVENCRAFT_AD448",
+  "SEVENCRAFT_AD965",
+  "SEVENCRAFT_AD259",
+  "SEVENCRAFT_AD320",
+  "SEVENCRAFT_AD881",
+  "SEVENCRAFT_AD444",
+  "SEVENCRAFT_AD990",
+  "SEVENCRAFT_AD194",
+  "SEVENCRAFT_AD489",
+  "SEVENCRAFT_AD199",
+  "SEVENCRAFT_AD467",
+  "SEVENCRAFT_AD452",
+  "SEVENCRAFT_AD718",
+  "SEVENCRAFT_AD370",
+  "SEVENCRAFT_AD926",
+  "SEVENCRAFT_AD144",
+  "SEVENCRAFT_AD847",
+  "SEVENCRAFT_AD570",
+  "SEVENCRAFT_AD649",
+  "SEVENCRAFT_AD227",
+  "SEVENCRAFT_AD487",
+  "SEVENCRAFT_AD180",
+  "SEVENCRAFT_AD665",
+  "SEVENCRAFT_AD400",
+  "SEVENCRAFT_AD743",
+  "SEVENCRAFT_AD733",
+  "SEVENCRAFT_AD470",
+  "SEVENCRAFT_AD691",
+  "SEVENCRAFT_AD296",
+  "SEVENCRAFT_AD821",
+  "SEVENCRAFT_AD171",
+  "SEVENCRAFT_AD146",
+  "SEVENCRAFT_AD777",
+  "SEVENCRAFT_AD333",
+  "SEVENCRAFT_AD891",
+  "SEVENCRAFT_AD396",
+  "SEVENCRAFT_AD181",
+  "SEVENCRAFT_AD979",
+  "SEVENCRAFT_AD203",
+  "SEVENCRAFT_AD949",
+  "SEVENCRAFT_AD956",
+  "SEVENCRAFT_AD564",
+  "SEVENCRAFT_AD750",
+  "SEVENCRAFT_AD473",
+  "SEVENCRAFT_AD266",
+  "SEVENCRAFT_AD479",
+  "SEVENCRAFT_AD463",
+  "SEVENCRAFT_AD314",
+  "SEVENCRAFT_AD786",
+  "SEVENCRAFT_AD373",
+  "SEVENCRAFT_AD971",
+  "SEVENCRAFT_AD799",
+  "SEVENCRAFT_AD763",
+  "SEVENCRAFT_AD173",
+  "SEVENCRAFT_AD723",
+  "SEVENCRAFT_AD915",
+  "SEVENCRAFT_AD275",
+  "SEVENCRAFT_AD646"
+];
+
+let currentNickIndex = -1;
+
+function getNextNickname() {
+  // Если в settings.json добавлен массив "usernames", используем его, иначе берём BOT_NICKNAMES
+  const list = (Array.isArray(config['bot-account'].usernames) && config['bot-account'].usernames.length > 0)
+    ? config['bot-account'].usernames
+    : BOT_NICKNAMES;
+
+  if (!list || list.length === 0) {
+    return config['bot-account'].username;
+  }
+
+  // Случайный выбор ника без повторения подряд
+  let nextIndex = Math.floor(Math.random() * list.length);
+  if (list.length > 1 && nextIndex === currentNickIndex) {
+    nextIndex = (nextIndex + 1) % list.length;
+  }
+  currentNickIndex = nextIndex;
+  return list[currentNickIndex];
+}
+
+// ============================================================
 // EXPRESS SERVER - Keep Render/Aternos alive
 // ============================================================
 const app = express();
@@ -21,7 +148,8 @@ let botState = {
   reconnectAttempts: 0,
   startTime: Date.now(),
   errors: [],
-  wasThrottled: false
+  wasThrottled: false,
+  currentUsername: config['bot-account'].username
 };
 
 // Health check endpoint for monitoring
@@ -188,6 +316,11 @@ app.get('/', (req, res) => {
           </div>
 
           <div class="card">
+            <div class="label">Active Nickname</div>
+            <div class="value" id="nick-text">${botState.currentUsername}</div>
+          </div>
+
+          <div class="card">
             <div class="label">Uptime</div>
             <div class="value" id="uptime-text">0h 0m 0s</div>
           </div>
@@ -212,6 +345,7 @@ app.get('/', (req, res) => {
         <script>
           const statusText = document.getElementById('status-text');
           const statusDot = document.getElementById('status-dot');
+          const nickText = document.getElementById('nick-text');
           const uptimeText = document.getElementById('uptime-text');
           const coordsText = document.getElementById('coords-text');
 
@@ -231,6 +365,10 @@ app.get('/', (req, res) => {
               } else {
                 statusText.innerText = 'Reconnecting...';
                 statusDot.className = 'dot offline pulse';
+              }
+
+              if (data.username) {
+                nickText.innerText = data.username;
               }
 
               uptimeText.innerText = formatUptime(data.uptime);
@@ -255,7 +393,7 @@ app.get('/', (req, res) => {
 });
 app.get('/tutorial', (req, res) => {
   res.send(`
-  < html >
+  <html>
       <head>
         <title>${config.name} - Setup Guide</title>
         <style>
@@ -300,13 +438,14 @@ app.get('/tutorial', (req, res) => {
         </div>
         <p style="text-align: center; margin-top: 40px; color: #64748b;">AFK Bot Dashboard</p>
       </body>
-    </html >
+    </html>
   `);
 });
 
 app.get('/health', (req, res) => {
   res.json({
     status: botState.connected ? 'connected' : 'disconnected',
+    username: botState.currentUsername,
     uptime: Math.floor((Date.now() - botState.startTime) / 1000),
     coords: (bot && bot.entity) ? bot.entity.position : null,
     lastActivity: botState.lastActivity,
@@ -374,16 +513,16 @@ setInterval(() => {
 }, 5 * 60 * 1000);
 
 // ============================================================
-// BOT CREATION WITH RECONNECTION LOGIC
-// ============================================================
-// ============================================================
 // RECONNECTION & TIMEOUT MANAGEMENT
 // ============================================================
 let bot = null;
 let activeIntervals = [];
 let reconnectTimeoutId = null;
 let connectionTimeoutId = null;
+let periodicRejoinTimeoutId = null;
 let isReconnecting = false;
+
+const PERIODIC_REJOIN_MS = 10 * 60 * 1000; // 10 minutes
 
 function clearBotTimeouts() {
   if (reconnectTimeoutId) {
@@ -393,6 +532,10 @@ function clearBotTimeouts() {
   if (connectionTimeoutId) {
     clearTimeout(connectionTimeoutId);
     connectionTimeoutId = null;
+  }
+  if (periodicRejoinTimeoutId) {
+    clearTimeout(periodicRejoinTimeoutId);
+    periodicRejoinTimeoutId = null;
   }
 }
 
@@ -421,7 +564,7 @@ function getReconnectDelay() {
   }
 
   // FIX: read auto-reconnect-delay from settings as base delay
-  const baseDelay = config.utils['auto-reconnect-delay'] || 3000;
+  const baseDelay = config.utils['auto-reconnect-delay'] || 5000;
   const maxDelay = config.utils['max-reconnect-delay'] || 30000;
   const delay = Math.min(baseDelay * Math.pow(2, botState.reconnectAttempts), maxDelay);
   const jitter = Math.floor(Math.random() * 2000);
@@ -446,7 +589,10 @@ function createBot() {
     bot = null;
   }
 
-  console.log(`[Bot] Creating bot instance...`);
+  const chosenUsername = getNextNickname();
+  botState.currentUsername = chosenUsername;
+
+  console.log(`[Bot] Creating bot instance with nickname: ${chosenUsername}`);
   console.log(`[Bot] Connecting to ${config.server.ip}:${config.server.port}`);
 
   try {
@@ -454,7 +600,7 @@ function createBot() {
     // If the user explicitly sets a version in settings.json it is still respected.
     const botVersion = config.server.version && config.server.version.trim() !== '' ? config.server.version : false;
     bot = mineflayer.createBot({
-      username: config['bot-account'].username,
+      username: chosenUsername,
       password: config['bot-account'].password || undefined,
       auth: config['bot-account'].type,
       host: config.server.ip,
@@ -493,10 +639,18 @@ function createBot() {
       botState.reconnectAttempts = 0;
       isReconnecting = false;
 
-      console.log(`[Bot] [+] Successfully spawned on server! (Version: ${bot.version})`);
+      console.log(`[Bot] [+] Successfully spawned on server as ${chosenUsername}! (Version: ${bot.version})`);
       if (config.discord && config.discord.events && config.discord.events.connect) {
-        sendDiscordWebhook(`[+] **Connected** to \`${config.server.ip}\``, 0x4ade80);
+        sendDiscordWebhook(`[+] **Connected** as \`${chosenUsername}\` to \`${config.server.ip}\``, 0x4ade80);
       }
+
+      // Disconnect every 10 minutes and rejoin with a new nickname
+      periodicRejoinTimeoutId = setTimeout(() => {
+        if (bot && botState.connected) {
+          console.log('[Bot] 10 minutes passed - disconnecting for periodic rejoin...');
+          bot.end('Periodic Rejoin');
+        }
+      }, PERIODIC_REJOIN_MS);
 
       // FIX: use bot.version (auto-detected) instead of config value so minecraft-data always matches
       const mcData = require('minecraft-data')(bot.version);
@@ -531,10 +685,11 @@ function createBot() {
     bot.on('kicked', (reason) => {
       // FIX: stringify reason if it's an object to make it readable in logs
       const kickReason = typeof reason === 'object' ? JSON.stringify(reason) : reason;
-      console.log(`[Bot] Kicked: ${kickReason}`);
+      console.log(`[Bot] Kicked (${chosenUsername}): ${kickReason}`);
       botState.connected = false;
       botState.errors.push({ type: 'kicked', reason: kickReason, time: Date.now() });
       clearAllIntervals();
+      clearBotTimeouts();
 
       const reasonStr = String(kickReason).toLowerCase();
       if (reasonStr.includes('throttl') || reasonStr.includes('wait before reconnect') || reasonStr.includes('too fast')) {
@@ -543,24 +698,25 @@ function createBot() {
       }
 
       if (config.discord && config.discord.events && config.discord.events.disconnect) {
-        sendDiscordWebhook(`[!] **Kicked**: ${kickReason}`, 0xff0000);
+        sendDiscordWebhook(`[!] **Kicked** (\`${chosenUsername}\`): ${kickReason}`, 0xff0000);
       }
       // NOTE: do NOT call scheduleReconnect() here - 'end' will fire right after 'kicked' and handle it
     });
 
     // FIX: 'end' is the single reconnect trigger
     bot.on('end', (reason) => {
-      console.log(`[Bot] Disconnected: ${reason || 'Unknown reason'}`);
+      console.log(`[Bot] Disconnected (${chosenUsername}): ${reason || 'Unknown reason'}`);
       botState.connected = false;
       clearAllIntervals();
+      clearBotTimeouts();
       spawnHandled = false; // reset for next connection
 
       if (config.discord && config.discord.events && config.discord.events.disconnect && reason !== 'Periodic Rejoin') {
-        sendDiscordWebhook(`[-] **Disconnected**: ${reason || 'Unknown'}`, 0xf87171);
+        sendDiscordWebhook(`[-] **Disconnected** (\`${chosenUsername}\`): ${reason || 'Unknown'}`, 0xf87171);
       }
 
-      if (config.utils['auto-reconnect']) {
-        scheduleReconnect();
+      if (config.utils['auto-reconnect'] || reason === 'Periodic Rejoin') {
+        scheduleReconnect(reason === 'Periodic Rejoin' ? 7000 : null);
       }
     });
 
@@ -577,7 +733,7 @@ function createBot() {
   }
 }
 
-function scheduleReconnect() {
+function scheduleReconnect(customDelay = null) {
   clearBotTimeouts();
 
   // FIX: don't stack reconnect if already waiting
@@ -587,9 +743,11 @@ function scheduleReconnect() {
   }
 
   isReconnecting = true;
-  botState.reconnectAttempts++;
+  if (customDelay === null) {
+    botState.reconnectAttempts++;
+  }
 
-  const delay = getReconnectDelay();
+  const delay = customDelay !== null ? customDelay : getReconnectDelay();
   console.log(`[Bot] Reconnecting in ${delay / 1000}s (attempt #${botState.reconnectAttempts})`);
 
   reconnectTimeoutId = setTimeout(() => {
@@ -1006,10 +1164,10 @@ rl.on('line', (line) => {
   } else if (trimmed.startsWith('cmd ')) {
     bot.chat('/' + trimmed.slice(4));
   } else if (trimmed === 'status') {
-    console.log(`Connected: ${botState.connected}, Uptime: ${formatUptime(Math.floor((Date.now() - botState.startTime) / 1000))}`);
+    console.log(`Connected: ${botState.connected}, Nickname: ${botState.currentUsername}, Uptime: ${formatUptime(Math.floor((Date.now() - botState.startTime) / 1000))}`);
   } else if (trimmed === 'reconnect') {
     console.log('[Console] Manual reconnect requested');
-    bot.end();
+    bot.end('Periodic Rejoin');
   } else {
     bot.chat(trimmed);
   }
@@ -1093,9 +1251,9 @@ process.on('uncaughtException', (err) => {
     if (isReconnecting) {
       console.log('[FATAL] isReconnecting was stuck - resetting before crash recovery');
       isReconnecting = false;
-      if (reconnectTimeout) {
-        clearTimeout(reconnectTimeout);
-        reconnectTimeout = null;
+      if (reconnectTimeoutId) {
+        clearTimeout(reconnectTimeoutId);
+        reconnectTimeoutId = null;
       }
     }
 
@@ -1128,6 +1286,7 @@ console.log('  Minecraft AFK Bot v2.5 - Bug-Fixed Edition');
 console.log('='.repeat(50));
 console.log(`Server: ${config.server.ip}:${config.server.port}`);
 console.log(`Version: ${config.server.version}`);
+console.log(`Loaded Nicknames: ${BOT_NICKNAMES.length}`);
 console.log(`Auto-Reconnect: ${config.utils['auto-reconnect'] ? 'Enabled' : 'Disabled'}`);
 console.log('='.repeat(50));
 
